@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مختبر لينكس | منصة درع (Dir' CyberLab)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-panel: #0d1322;
+      --bg-card: #121a2d;
+      --bg-term: #050811;
+      --border: #1e2a45;
+      --border-hi: #2b3d63;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(34, 211, 238, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top bar */
+    .topbar {
+      background: rgba(13, 19, 34, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-weight: 800;
+      font-family: var(--mono);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-term);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(16, 185, 129, 0.18));
+      color: #f8fafc;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+    }
+
+    /* Main grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(290px, 0.85fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Terminal Card */
+    .term-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .term-header {
+      background: #0a0f1c;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .term-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      direction: ltr;
+    }
+
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #f59e0b; }
+    .dot.g { background: #10b981; }
+
+    .term-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-left: 8px;
+      direction: ltr;
+    }
+
+    .term-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 600;
+    }
+
+    .status-pill.warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .small-btn {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      border-radius: 7px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .small-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Quick chips */
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 8, 17, 0.65);
+      direction: ltr;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #93c5fd;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: rgba(34, 211, 238, 0.2);
+      color: #ffffff;
+    }
+
+    /* Terminal output */
+    .term-body {
+      background: var(--bg-term);
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      height: 460px;
+      overflow-y: auto;
+      direction: ltr;
+      text-align: left;
+      cursor: text;
+    }
+
+    @media (max-width: 640px) {
+      .term-body { height: 360px; font-size: 12.5px; }
+    }
+
+    .term-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 2px;
+    }
+
+    .c-prompt-user { color: #10b981; font-weight: 700; }
+    .c-prompt-root { color: #f43f5e; font-weight: 700; }
+    .c-prompt-path { color: #38bdf8; font-weight: 700; }
+    .c-cmd { color: #f8fafc; }
+    .c-out { color: #cbd5e1; }
+    .c-dir { color: #38bdf8; font-weight: 700; }
+    .c-exec { color: #34d399; font-weight: 700; }
+    .c-err { color: #fb7185; }
+    .c-info { color: #67e8f9; }
+    .c-dim { color: #64748b; }
+    .c-warn { color: #fcd34d; }
+
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .prompt-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      caret-color: var(--cyan);
+      min-width: 40px;
+    }
+
+    .term-footer {
+      background: #0a0f1c;
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Sidebar */
+    .side-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .side-header h2 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      font-family: var(--mono);
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: var(--bg-term);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.25s ease;
+    }
+
+    .missions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .mission.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .mission-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mission-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .mission-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(139, 155, 180, 0.14);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .mission.done .mission-badge {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .mission-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mission-hint {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: var(--bg-term);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 7px;
+      direction: ltr;
+      text-align: left;
+      width: fit-content;
+      cursor: pointer;
+    }
+
+    .mission-hint:hover {
+      border-color: var(--cyan);
+    }
+
+    /* Real v86 Kernel Panel */
+    .hidden { display: none !important; }
+
+    .v86-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .v86-notice {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #fde68a;
+    }
+
+    .v86-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input {
+      background: var(--bg-term);
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      direction: ltr;
+    }
+
+    .v86-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .primary-btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: #051318;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      border: none;
+      border-radius: 9px;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover { opacity: 0.92; }
+
+    .v86-screen-wrap {
+      background: #000000;
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 290px;
+      direction: ltr;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #94a3b8;
+      overflow: auto;
+    }
+
+    .v86-screen-wrap canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .steps-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .steps-box code {
+      font-family: var(--mono);
+      background: var(--bg-term);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--cyan);
+      font-size: 11.5px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .steps-box a {
+      color: var(--cyan);
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: #0f172a;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">&gt;_</div>
+        <div>
+          <h1>مختبر لينكس — منصة درع (Dir' CyberLab)</h1>
+          <p>نواة تفاعلية داخل المتصفح للتدريب على أوامر لينكس وتحليل السجلات والأمان</p>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist">
+        <button id="btn-mode-live" class="mode-btn active" type="button">المعاينة الفورية (شغّال الآن)</button>
+        <button id="btn-mode-v86" class="mode-btn" type="button">نواة v86 الحقيقية (لـ GitHub Pages)</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left / Main Terminal Card -->
+      <section class="term-card">
+        <div class="term-header">
+          <div class="term-dots">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+            <span id="term-window-title" class="term-title">student@dir-cyberlab: ~</span>
+          </div>
+          <div class="term-actions">
+            <span id="mode-status" class="status-pill"><span class="status-dot"></span>بيئة معزولة جاهزة</span>
+            <button id="btn-clear" class="small-btn" type="button">مسح الشاشة</button>
+            <button id="btn-reset" class="small-btn" type="button">إعادة ضبط النظام</button>
+          </div>
+        </div>
+
+        <!-- Mode 1: Instant Live Terminal -->
+        <div id="panel-live">
+          <div class="quick-bar" id="quick-bar">
+            <button class="chip" type="button" data-cmd="help">help</button>
+            <button class="chip" type="button" data-cmd="whoami">whoami</button>
+            <button class="chip" type="button" data-cmd="id">id</button>
+            <button class="chip" type="button" data-cmd="ls -la">ls -la</button>
+            <button class="chip" type="button" data-cmd="grep Failed /var/log/auth.log">grep Failed /var/log/auth.log</button>
+            <button class="chip" type="button" data-cmd="ip a">ip a</button>
+            <button class="chip" type="button" data-cmd="ss -tulpn">ss -tulpn</button>
+            <button class="chip" type="button" data-cmd="ps aux">ps aux</button>
+          </div>
+
+          <div id="term-body" class="term-body" tabindex="0">
+            <div id="term-output"></div>
+            <div class="prompt-row">
+              <span id="prompt-label"></span>
+              <input id="prompt-input" class="prompt-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="أدخل أمر لينكس">
+            </div>
+          </div>
+
+          <div class="term-footer">
+            <span>اختصارات: <strong>Tab</strong> إكمال تلقائي · <strong>↑ / ↓</strong> الأوامر السابقة · <strong>Ctrl+L</strong> مسح</span>
+            <span>نظام ملفات محلي معزول بالكامل داخل المتصفح (يدعم Pipes و &gt; و sudo)</span>
+          </div>
+        </div>
+
+        <!-- Mode 2: Real v86 Kernel Slot -->
+        <div id="panel-v86" class="v86-panel hidden">
+          <div class="v86-notice">
+            هذا الوضع مصمم لتشغيل <strong>نواة لينكس حقيقية 100% (x86 / Alpine Linux)</strong> داخل المتصفح عبر محاكي <strong>v86 + WebAssembly</strong> عند استضافة الموقع على GitHub Pages أو أي استضافة ثابتة.
+          </div>
+
+          <div class="v86-grid">
+            <div class="field">
+              <label for="v86-script">مسار libv86.js</label>
+              <input id="v86-script" type="text" value="./linux-vm/libv86.js">
+            </div>
+            <div class="field">
+              <label for="v86-wasm">مسار v86.wasm</label>
+              <input id="v86-wasm" type="text" value="./linux-vm/v86.wasm">
+            </div>
+            <div class="field">
+              <label for="v86-bios">مسار seabios.bin</label>
+              <input id="v86-bios" type="text" value="./linux-vm/bios/seabios.bin">
+            </div>
+            <div class="field">
+              <label for="v86-vgabios">مسار vgabios.bin</label>
+              <input id="v86-vgabios" type="text" value="./linux-vm/bios/vgabios.bin">
+            </div>
+            <div class="field">
+              <label for="v86-iso">مسار صورة لينكس (ISO / IMG)</label>
+              <input id="v86-iso" type="text" value="./linux-vm/alpine-virt.iso">
+            </div>
+            <div class="field">
+              <label for="v86-ram">الذاكرة (RAM بالميجابايت)</label>
+              <input id="v86-ram" type="number" min="64" max="1024" value="256">
+            </div>
+          </div>
+
+          <div class="v86-controls">
+            <button id="btn-v86-boot" class="primary-btn" type="button">إقلاع نواة لينكس الحقيقية</button>
+            <button id="btn-v86-pause" class="small-btn" type="button">إيقاف مؤقت / استئناف</button>
+            <button id="btn-v86-restart" class="small-btn" type="button">إعادة تشغيل</button>
+            <label class="small-btn" style="display:inline-flex;align-items:center;gap:6px;">
+              <span>اختر ISO من جهازك</span>
+              <input id="v86-local-iso" type="file" accept=".iso,.img,.bin" style="display:none;">
+            </label>
+          </div>
+
+          <div id="v86-screen" class="v86-screen-wrap">
+            <div style="white-space:pre-wrap;"></div>
+            <canvas></canvas>
+          </div>
+
+          <div class="steps-box">
+            <strong>طريقة التفعيل على GitHub Pages في 3 خطوات:</strong>
+            <div>1. نزّل <code>libv86.js</code> و <code>v86.wasm</code> من <a href="https://github.com/copy/v86/releases" target="_blank" rel="noopener noreferrer">إصدارات copy/v86 الرسمية</a>، وملفي <code>seabios.bin</code> و <code>vgabios.bin</code> من مجلد <code>bios</code> في <a href="https://github.com/copy/v86" target="_blank" rel="noopener noreferrer">مستودع copy/v86</a>.</div>
+            <div>2. نزّل صورة خفيفة مثل <code>alpine-virt.iso</code> (من الموقع الرسمي لـ Alpine Linux، خيار Virtual x86).</div>
+            <div>3. ضع الملفات في مجلد <code>linux-vm/</code> بجانب هذه الصفحة في مستودع GitHub Pages، واضغط «إقلاع نواة لينكس الحقيقية».</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Interactive Missions -->
+      <aside class="side-card">
+        <div class="side-header">
+          <h2>مهام الحارس (لينكس)</h2>
+          <span id="progress-text" class="progress-text">0 / 6</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="missions-list" class="missions"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- Virtual Filesystem Factory ----------
+      function createInitialFS() {
+        return {
+          type: 'dir', mode: 'drwxr-xr-x', owner: 'root', group: 'root',
+          children: {
+            bin: { type: 'dir', mode: 'drwxr-xr-x', owner: 'root', group: 'root', children: {} },
+            etc: {
+              type: 'dir', mode: 'drwxr-xr-x', owner: 'root', group: 'root',
+              children: {
+                hostname: { type: 'file', mode: '-rw-r--r--', owner: 'root', group: 'root', content: 'dir-cyberlab\n' },
+                hosts: {
+                  type: 'file', mode: '-rw-r--r--', owner: 'root', group: 'root',
+                  content: '127.0.0.1\tlocalhost\n192.168.10.1\tgateway.dir.local\n192.168.10.20\tfileserver.dir.local\n192.168.20.5\tguest-ap.dir.local\n'
+                },
+                passwd: {
+                  type: 'file', mode: '-rw-r--r--', owner: 'root', group: 'root',
+                  content: 'root:x:0:0:root:/root:/bin/bash\nstudent:x:1000:1000:Dir CyberLab Student:/home/student:/bin/bash\naccounting:x:1001:1001:Accounting User:/home/accounting:/bin/bash\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\n'
+                },
+                shadow: {
+                  type: 'file', mode: '-rw-------', owner: 'root', group: 'root',
+                  content: 'root:$6$dirlab$hash_redacted_for_training:19700:0:99999:7:::\nstudent:$6$dirlab$student_hash_safe:19700:0:99999:7:::\n'
+                }
+              }
+            },
+            home: {
+              type: 'dir', mode: 'drwxr-xr-x', owner: 'root', group: 'root',
+              children: {
+                student: {
+                  type: 'dir', mode: 'drwxr-xr-x', owner: 'student', group: 'student',
+                  children: {
+                    'readme.txt': {
+                      type: 'file', mode: '-rw-r--r--', owner: 'student', group: 'student',
+                      content: 'أهلاً بك في مختبر لينكس لمنصة درع (Dir\' CyberLab)!\nابدأ بتنفيذ المهام الموجودة في القائمة الجانبية.\nتلميح: بعض الملفات مخفية وتبدأ بنقطة (.)، جرّب ls -la\n'
+                    },
+                    '.secret_note': {
+                      type: 'file', mode: '-rw-------', owner: 'student', group: 'student',
+                      content: 'FLAG{hidden_files_check_ls_la}\nملاحظة الحارس: لا تهمل الملفات المخفية عند مراجعة مجلد المستخدم.\n'
+                    },
+                    'deploy.sh': {
+                      type: 'file', mode: '-rwxrwxrwx', owner: 'student', group: 'student',
+                      content: '#!/bin/bash\n# سكربت نشر تجريبي — لاحظ أن صلاحياته مفتوحة للجميع 777!\necho "Deploying internal service..."\n'
+                    },
+                    notes: {
+                      type: 'dir', mode: 'drwxr-xr-x', owner: 'student', group: 'student',
+                      children: {
+                        'ports.txt': {
+                          type: 'file', mode: '-rw-r--r--', owner: 'student', group: 'student',
+                          content: 'HTTP   80\nHTTPS  443\nDNS    53\nSSH    22\nSMTP   25/587\nRDP    3389\n'
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            root: {
+              type: 'dir', mode: 'drwx------', owner: 'root', group: 'root',
+              children: {
+                'admin_alert.txt': {
+                  type: 'file', mode: '-rw-------', owner: 'root', group: 'root',
+                  content: 'FLAG{sudo_least_privilege}\nتنبيه الإدارة: حساب المدير يُستخدم وقت الحاجة فقط ويُسجّل في auth.log.\n'
+                }
+              }
+            },
+            var: {
+              type: 'dir', mode: 'drwxr-xr-x', owner: 'root', group: 'root',
+              children: {
+                log: {
+                  type: 'dir', mode: 'drwxr-xr-x', owner: 'root', group: 'root',
+                  children: {
+                    'auth.log': {
+                      type: 'file', mode: '-rw-r--r--', owner: 'root', group: 'root',
+                      content: [
+                        'Dec 23 02:01:14 dir-cyberlab sshd[1021]: Accepted publickey for student from 192.168.10.12 port 51234 ssh2',
+                        'Dec 23 02:03:02 dir-cyberlab sshd[1044]: Failed password for invalid user admin from 203.0.113.45 port 44102 ssh2',
+                        'Dec 23 02:03:05 dir-cyberlab sshd[1045]: Failed password for invalid user admin from 203.0.113.45 port 44105 ssh2',
+                        'Dec 23 02:03:09 dir-cyberlab sshd[1046]: Failed password for accounting from 203.0.113.45 port 44110 ssh2',
+                        'Dec 23 02:07:19 dir-cyberlab sshd[1050]: Accepted password for accounting from 203.0.113.45 port 44211 ssh2',
+                        'Dec 23 02:09:41 dir-cyberlab sudo: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/usr/bin/apt update'
+                      ].join('\n') + '\n'
+                    },
+                    'syslog': {
+                      type: 'file', mode: '-rw-r--r--', owner: 'root', group: 'root',
+                      content: [
+                        'Dec 23 00:00:01 dir-cyberlab systemd[1]: Started NTP time synchronization service.',
+                        'Dec 23 02:00:10 dir-cyberlab kernel: [UFW BLOCK] IN=eth0 SRC=192.168.20.14 DST=192.168.10.20 PROTO=TCP DPT=445',
+                        'Dec 23 02:05:33 dir-cyberlab dhcpd[412]: DHCPACK on 192.168.30.15 to 00:1a:2b:3c:4d:5e via eth0'
+                      ].join('\n') + '\n'
+                    }
+                  }
+                }
+              }
+            }
+          }
+        };
+      }
+
+      // ---------- Missions ----------
+      const MISSIONS = [
+        {
+          id: 'id_check',
+          title: '1. اعرف هويتك ومجموعاتك',
+          desc: 'نفّذ whoami أو id لمعرفة المستخدم الحالي وصلاحياته.',
+          hint: 'id'
+        },
+        {
+          id: 'hidden_file',
+          title: '2. اكتشف الملف المخفي',
+          desc: 'اعرض كل الملفات مع المخفية داخل مجلدك ثم اقرأ .secret_note.',
+          hint: 'ls -la'
+        },
+        {
+          id: 'log_hunt',
+          title: '3. فحص محاولات الدخول الفاشلة',
+          desc: 'ابحث عن كلمة Failed داخل ملف /var/log/auth.log.',
+          hint: 'grep Failed /var/log/auth.log'
+        },
+        {
+          id: 'fix_perm',
+          title: '4. أصلح صلاحية السكربت الخطيرة',
+          desc: 'غيّر صلاحية deploy.sh من 777 إلى 700 لحمايته من الآخرين.',
+          hint: 'chmod 700 deploy.sh'
+        },
+        {
+          id: 'net_check',
+          title: '5. افحص المنافذ المستمعة',
+          desc: 'استعرض الخدمات التي تستمع على الشبكة المحلية.',
+          hint: 'ss -tulpn'
+        },
+        {
+          id: 'sudo_read',
+          title: '6. قراءة تنبيه الإدارة بصلاحية مؤقتة',
+          desc: 'استخدم sudo لقراءة /root/admin_alert.txt بأقل صلاحية لازمة.',
+          hint: 'sudo cat /root/admin_alert.txt'
+        }
+      ];
+
+      // ---------- Runtime State ----------
+      const state = {
+        fs: createInitialFS(),
+        user: 'student',
+        host: 'dir-cyberlab',
+        cwd: '/home/student',
+        history: [],
+        historyIdx: -1,
+        completed: new Set(),
+        v86Emulator: null,
+        v86Paused: false,
+        v86LocalIsoUrl: null
+      };
+
+      // ---------- DOM References ----------
+      const termOutput = document.getElementById('term-output');
+      const termBody = document.getElementById('term-body');
+      const promptLabel = document.getElementById('prompt-label');
+      const promptInput = document.getElementById('prompt-input');
+      const termWindowTitle = document.getElementById('term-window-title');
+      const missionsList = document.getElementById('missions-list');
+      const progressText = document.getElementById('progress-text');
+      const progressFill = document.getElementById('progress-fill');
+      const toastEl = document.getElementById('toast');
+      const btnModeLive = document.getElementById('btn-mode-live');
+      const btnModeV86 = document.getElementById('btn-mode-v86');
+      const panelLive = document.getElementById('panel-live');
+      const panelV86 = document.getElementById('panel-v86');
+      const modeStatus = document.getElementById('mode-status');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      // ---------- Path Helpers ----------
+      function normalizePath(p) {
+        if (!p || p === '~') return state.user === 'root' ? '/root' : '/home/' + state.user;
+        let full = p.startsWith('~/')
+          ? (state.user === 'root' ? '/root/' : '/home/' + state.user + '/') + p.slice(2)
+          : p.startsWith('/') ? p : state.cwd + '/' + p;
+        const parts = full.split('/');
+        const stack = [];
+        for (const part of parts) {
+          if (!part || part === '.') continue;
+          if (part === '..') stack.pop();
+          else stack.push(part);
+        }
+        return '/' + stack.join('/');
+      }
+
+      function getNode(absPath) {
+        if (absPath === '/') return state.fs;
+        const parts = absPath.split('/').filter(Boolean);
+        let cur = state.fs;
+        for (const part of parts) {
+          if (!cur || cur.type !== 'dir' || !cur.children[part]) return null;
+          cur = cur.children[part];
+        }
+        return cur;
+      }
+
+      function getParentAndName(absPath) {
+        const clean = normalizePath(absPath);
+        if (clean === '/') return { parent: null, name: '' };
+        const idx = clean.lastIndexOf('/');
+        const parentPath = idx === 0 ? '/' : clean.slice(0, idx);
+        const name = clean.slice(idx + 1);
+        return { parent: getNode(parentPath), parentPath, name };
+      }
+
+      function formatShortCwd() {
+        const home = state.user === 'root' ? '/root' : '/home/' + state.user;
+        if (state.cwd === home) return '~';
+        if (state.cwd.startsWith(home + '/')) return '~' + state.cwd.slice(home.length);
+        return state.cwd;
+      }
+
+      function canRead(node, asRoot) {
+        if (asRoot || state.user === 'root') return true;
+        if (!node) return false;
+        if (node.owner === state.user) return node.mode[1] === 'r';
+        return node.mode[7] === 'r';
+      }
+
+      function canWrite(node, asRoot) {
+        if (asRoot || state.user === 'root') return true;
+        if (!node) return false;
+        if (node.owner === state.user) return node.mode[2] === 'w';
+        return node.mode[8] === 'w';
+      }
+
+      function modeFromOctal(oct, isDir) {
+        if (!/^[0-7]{3}$/.test(oct)) return null;
+        const map = ['---', '--x', '-w-', '-wx', 'r--', 'r-x', 'rw-', 'rwx'];
+        return (isDir ? 'd' : '-') + map[Number(oct[0])] + map[Number(oct[1])] + map[Number(oct[2])];
+      }
+
+      // ---------- UI Rendering ----------
+      function updatePrompt() {
+        const short = formatShortCwd();
+        termWindowTitle.textContent = state.user + '@' + state.host + ': ' + short;
+        promptLabel.textContent = '';
+
+        const uSpan = document.createElement('span');
+        uSpan.className = state.user === 'root' ? 'c-prompt-root' : 'c-prompt-user';
+        uSpan.textContent = state.user + '@' + state.host;
+
+        const sep = document.createElement('span');
+        sep.className = 'c-out';
+        sep.textContent = ':';
+
+        const pSpan = document.createElement('span');
+        pSpan.className = 'c-prompt-path';
+        pSpan.textContent = short;
+
+        const sig = document.createElement('span');
+        sig.className = 'c-out';
+        sig.textContent = state.user === 'root' ? '#' : '$';
+
+        promptLabel.append(uSpan, sep, pSpan, sig);
+      }
+
+      function appendLine(text, cls = 'c-out') {
+        const div = document.createElement('div');
+        div.className = 'term-line ' + cls;
+        div.textContent = text;
+        termOutput.appendChild(div);
+        termBody.scrollTop = termBody.scrollHeight;
+      }
+
+      function appendPromptEcho(cmdText) {
+        const div = document.createElement('div');
+        div.className = 'term-line';
+        const uSpan = document.createElement('span');
+        uSpan.className = state.user === 'root' ? 'c-prompt-root' : 'c-prompt-user';
+        uSpan.textContent = state.user + '@' + state.host;
+        const sep = document.createElement('span');
+        sep.className = 'c-out';
+        sep.textContent = ':';
+        const pSpan = document.createElement('span');
+        pSpan.className = 'c-prompt-path';
+        pSpan.textContent = formatShortCwd();
+        const sig = document.createElement('span');
+        sig.className = 'c-out';
+        sig.textContent = (state.user === 'root' ? '# ' : '$ ');
+        const cSpan = document.createElement('span');
+        cSpan.className = 'c-cmd';
+        cSpan.textContent = cmdText;
+        div.append(uSpan, sep, pSpan, sig, cSpan);
+        termOutput.appendChild(div);
+      }
+
+      function markMission(id) {
+        if (state.completed.has(id)) return;
+        state.completed.add(id);
+        renderMissions();
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) showToast('أنجزت المهمة: ' + m.title);
+      }
+
+      function renderMissions() {
+        missionsList.textContent = '';
+        for (const m of MISSIONS) {
+          const done = state.completed.has(m.id);
+          const card = document.createElement('div');
+          card.className = 'mission' + (done ? ' done' : '');
+
+          const top = document.createElement('div');
+          top.className = 'mission-top';
+
+          const title = document.createElement('span');
+          title.className = 'mission-title';
+          title.textContent = m.title;
+
+          const badge = document.createElement('span');
+          badge.className = 'mission-badge';
+          badge.textContent = done ? 'مكتملة' : 'قيد التنفيذ';
+
+          top.append(title, badge);
+
+          const desc = document.createElement('div');
+          desc.className = 'mission-desc';
+          desc.textContent = m.desc;
+
+          const hint = document.createElement('button');
+          hint.type = 'button';
+          hint.className = 'mission-hint';
+          hint.textContent = m.hint;
+          hint.title = 'اضغط لتنفيذ الأمر مباشرة';
+          hint.addEventListener('click', () => {
+            if (!panelLive.classList.contains('hidden')) {
+              runCommandLine(m.hint);
+              promptInput.focus();
+            }
+          });
+
+          card.append(top, desc, hint);
+          missionsList.appendChild(card);
+        }
+
+        const pct = Math.round((state.completed.size / MISSIONS.length) * 100);
+        progressText.textContent = state.completed.size + ' / ' + MISSIONS.length;
+        progressFill.style.width = pct + '%';
+      }
+
+      // ---------- Tokenizer & Execution Engine ----------
+      function tokenize(str) {
+        const out = [];
+        let cur = '';
+        let quote = null;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (quote) {
+            if (ch === quote) quote = null;
+            else cur += ch;
+          } else if (ch === '"' || ch === "'") {
+            quote = ch;
+          } else if (/\s/.test(ch)) {
+            if (cur) { out.push(cur); cur = ''; }
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur) out.push(cur);
+        return out;
+      }
+
+      function execSingle(cmdStr, stdinText, asRootOverride) {
+        const tokens = tokenize(cmdStr);
+        if (tokens.length === 0) return { out: '', err: '' };
+
+        let asRoot = asRootOverride || false;
+        if (tokens[0] === 'sudo') {
+          if (tokens.length < 2) return { out: '', err: 'usage: sudo <command>' };
+          tokens.shift();
+          asRoot = true;
+        }
+
+        const cmd = tokens[0];
+        const args = tokens.slice(1);
+
+        switch (cmd) {
+          case 'help':
+            return {
+              out: [
+                'الأوامر المتاحة في بيئة درع التفاعلية:',
+                '  الملفات:    ls [-la], cd, pwd, cat, head, tail, touch, mkdir, rm, echo',
+                '  البحث:      grep, find, wc, tree',
+                '  الأمان:     whoami, id, chmod, sudo, su, ps [aux], uname [-a]',
+                '  الشبكة:     ip a, ifconfig, ss -tulpn, hostname',
+                '  أخرى:       date, uptime, free -h, df -h, history, clear, help',
+                '  يدعم Pipes (|) وإعادة التوجيه (> و >>) والإكمال التلقائي (Tab).'
+              ].join('\n'),
+              err: ''
+            };
+
+          case 'clear':
+            termOutput.textContent = '';
+            return { out: '', err: '' };
+
+          case 'pwd':
+            return { out: state.cwd, err: '' };
+
+          case 'whoami':
+            markMission('id_check');
+            return { out: asRoot ? 'root' : state.user, err: '' };
+
+          case 'id':
+            markMission('id_check');
+            if (asRoot || state.user === 'root') {
+              return { out: 'uid=0(root) gid=0(root) groups=0(root)', err: '' };
+            }
+            return { out: 'uid=1000(student) gid=1000(student) groups=1000(student),27(sudo)', err: '' };
+
+          case 'hostname':
+            return { out: state.host, err: '' };
+
+          case 'uname':
+            return {
+              out: args.includes('-a')
+                ? 'Linux dir-cyberlab 6.6.15-dirlab #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux'
+                : 'Linux',
+              err: ''
+            };
+
+          case 'date':
+            return { out: new Date().toString(), err: '' };
+
+          case 'uptime':
+            return { out: ' 22:28:14 up 1 day, 4:12,  1 user,  load average: 0.08, 0.04, 0.01', err: '' };
+
+          case 'free':
+            return {
+              out: [
+                '               total        used        free      shared  buff/cache   available',
+                'Mem:           256Mi        64Mi       142Mi       4.0Mi        50Mi       178Mi',
+                'Swap:             0B          0B          0B'
+              ].join('\n'),
+              err: ''
+            };
+
+          case 'df':
+            return {
+              out: [
+                'Filesystem      Size  Used Avail Use% Mounted on',
+                'rootfs          128M   34M   94M  27% /',
+                'tmpfs            64M  1.2M   63M   2% /tmp'
+              ].join('\n'),
+              err: ''
+            };
+
+          case 'history':
+            return { out: state.history.map((h, i) => String(i + 1).padStart(4, ' ') + '  ' + h).join('\n'), err: '' };
+
+          case 'echo':
+            return { out: args.join(' '), err: '' };
+
+          case 'cd': {
+            const target = normalizePath(args[0] || '~');
+            const node = getNode(target);
+            if (!node) return { out: '', err: 'cd: ' + args[0] + ': No such file or directory' };
+            if (node.type !== 'dir') return { out: '', err: 'cd: ' + args[0] + ': Not a directory' };
+            if (!canRead(node, asRoot)) return { out: '', err: 'cd: ' + args[0] + ': Permission denied' };
+            state.cwd = target;
+            updatePrompt();
+            return { out: '', err: '' };
+          }
+
+          case 'ls': {
+            let showAll = false;
+            let longFmt = false;
+            let targetArg = null;
+            for (const a of args) {
+              if (a.startsWith('-')) {
+                if (a.includes('a')) showAll = true;
+                if (a.includes('l')) longFmt = true;
+              } else {
+                targetArg = a;
+              }
+            }
+            const targetPath = normalizePath(targetArg || state.cwd);
+            const node = getNode(targetPath);
+            if (!node) return { out: '', err: 'ls: cannot access \'' + (targetArg || targetPath) + '\': No such file or directory' };
+            if (!canRead(node, asRoot)) return { out: '', err: 'ls: cannot open directory \'' + targetPath + '\': Permission denied' };
+            if (showAll && targetPath === '/home/student') markMission('hidden_file');
+
+            if (node.type === 'file') {
+              return { out: longFmt ? `${node.mode} 1 ${node.owner} ${node.group} ${node.content.length} Dec 23 22:00 ${targetPath.split('/').pop()}` : targetPath.split('/').pop(), err: '' };
+            }
+
+            const names = Object.keys(node.children).sort().filter((n) => showAll || !n.startsWith('.'));
+            if (showAll) names.unshift('.', '..');
+            if (!longFmt) return { out: names.join('  '), err: '' };
+            const lines = names.map((n) => {
+              if (n === '.' || n === '..') return `drwxr-xr-x 2 ${node.owner} ${node.group} 4096 Dec 23 22:00 ${n}`;
+              const child = node.children[n];
+              const size = child.type === 'dir' ? 4096 : (child.content || '').length;
+              return `${child.mode} 1 ${child.owner} ${child.group} ${String(size).padStart(4, ' ')} Dec 23 22:00 ${n}`;
+            });
+            return { out: lines.join('\n'), err: '' };
+          }
+
+          case 'cat': {
+            if (args.length === 0) return { out: stdinText || '', err: '' };
+            const outParts = [];
+            const errParts = [];
+            for (const a of args) {
+              const p = normalizePath(a);
+              const node = getNode(p);
+              if (!node) { errParts.push(`cat: ${a}: No such file or directory`); continue; }
+              if (node.type === 'dir') { errParts.push(`cat: ${a}: Is a directory`); continue; }
+              if (!canRead(node, asRoot)) { errParts.push(`cat: ${a}: Permission denied`); continue; }
+              outParts.push(node.content.replace(/\n$/, ''));
+              if (p === '/home/student/.secret_note') markMission('hidden_file');
+              if (p === '/root/admin_alert.txt' && asRoot) markMission('sudo_read');
+            }
+            return { out: outParts.join('\n'), err: errParts.join('\n') };
+          }
+
+          case 'head':
+          case 'tail': {
+            const n = 5;
+            const fileArg = args.find((a) => !a.startsWith('-'));
+            let text = stdinText || '';
+            if (fileArg) {
+              const node = getNode(normalizePath(fileArg));
+              if (!node) return { out: '', err: `${cmd}: ${fileArg}: No such file or directory` };
+              if (!canRead(node, asRoot)) return { out: '', err: `${cmd}: ${fileArg}: Permission denied` };
+              text = node.content;
+            }
+            const lines = text.replace(/\n$/, '').split('\n');
+            const slice = cmd === 'head' ? lines.slice(0, n) : lines.slice(-n);
+            return { out: slice.join('\n'), err: '' };
+          }
+
+          case 'grep': {
+            const ci = args.includes('-i');
+            const pos = args.filter((a) => !a.startsWith('-'));
+            if (pos.length < 1) return { out: '', err: 'usage: grep [-i] <pattern> [file]' };
+            const pattern = pos[0];
+            const fileArg = pos[1];
+            let text = stdinText || '';
+            if (fileArg) {
+              const p = normalizePath(fileArg);
+              const node = getNode(p);
+              if (!node) return { out: '', err: `grep: ${fileArg}: No such file or directory` };
+              if (!canRead(node, asRoot)) return { out: '', err: `grep: ${fileArg}: Permission denied` };
+              text = node.content;
+              if (p === '/var/log/auth.log' && pattern.toLowerCase().includes('fail')) markMission('log_hunt');
+            }
+            const re = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ci ? 'i' : '');
+            const matched = text.split('\n').filter((line) => re.test(line));
+            return { out: matched.join('\n'), err: '' };
+          }
+
+          case 'wc': {
+            let text = stdinText || '';
+            const fileArg = args.find((a) => !a.startsWith('-'));
+            if (fileArg) {
+              const node = getNode(normalizePath(fileArg));
+              if (!node) return { out: '', err: `wc: ${fileArg}: No such file or directory` };
+              if (!canRead(node, asRoot)) return { out: '', err: `wc: ${fileArg}: Permission denied` };
+              text = node.content;
+            }
+            const lines = text ? text.replace(/\n$/, '').split('\n').length : 0;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const bytes = text.length;
+            if (args.includes('-l')) return { out: String(lines), err: '' };
+            return { out: `  ${lines}  ${words}  ${bytes}${fileArg ? ' ' + fileArg : ''}`, err: '' };
+          }
+
+          case 'mkdir': {
+            if (!args[0]) return { out: '', err: 'mkdir: missing operand' };
+            const p = normalizePath(args[0]);
+            const info = getParentAndName(p);
+            if (!info.parent || info.parent.type !== 'dir') return { out: '', err: `mkdir: cannot create directory '${args[0]}': No such file or directory` };
+            if (!canWrite(info.parent, asRoot)) return { out: '', err: `mkdir: cannot create directory '${args[0]}': Permission denied` };
+            if (info.parent.children[info.name]) return { out: '', err: `mkdir: cannot create directory '${args[0]}': File exists` };
+            info.parent.children[info.name] = { type: 'dir', mode: 'drwxr-xr-x', owner: asRoot ? 'root' : state.user, group: asRoot ? 'root' : state.user, children: {} };
+            return { out: '', err: '' };
+          }
+
+          case 'touch': {
+            if (!args[0]) return { out: '', err: 'touch: missing file operand' };
+            const p = normalizePath(args[0]);
+            const info = getParentAndName(p);
+            if (!info.parent || info.parent.type !== 'dir') return { out: '', err: `touch: cannot touch '${args[0]}': No such file or directory` };
+            if (!canWrite(info.parent, asRoot)) return { out: '', err: `touch: cannot touch '${args[0]}': Permission denied` };
+            if (!info.parent.children[info.name]) {
+              info.parent.children[info.name] = { type: 'file', mode: '-rw-r--r--', owner: asRoot ? 'root' : state.user, group: asRoot ? 'root' : state.user, content: '' };
+            }
+            return { out: '', err: '' };
+          }
+
+          case 'rm': {
+            const targetArg = args.find((a) => !a.startsWith('-'));
+            if (!targetArg) return { out: '', err: 'rm: missing operand' };
+            const p = normalizePath(targetArg);
+            const info = getParentAndName(p);
+            if (!info.parent || !info.parent.children[info.name]) return { out: '', err: `rm: cannot remove '${targetArg}': No such file or directory` };
+            if (!canWrite(info.parent, asRoot)) return { out: '', err: `rm: cannot remove '${targetArg}': Permission denied` };
+            const node = info.parent.children[info.name];
+            if (node.type === 'dir' && !args.includes('-r') && !args.includes('-rf')) {
+              return { out: '', err: `rm: cannot remove '${targetArg}': Is a directory` };
+            }
+            delete info.parent.children[info.name];
+            return { out: '', err: '' };
+          }
+
+          case 'chmod': {
+            if (args.length < 2) return { out: '', err: 'usage: chmod <octal> <file>' };
+            const oct = args[0];
+            const p = normalizePath(args[1]);
+            const node = getNode(p);
+            if (!node) return { out: '', err: `chmod: cannot access '${args[1]}': No such file or directory` };
+            if (!asRoot && state.user !== 'root' && node.owner !== state.user) {
+              return { out: '', err: `chmod: changing permissions of '${args[1]}': Operation not permitted` };
+            }
+            const nextMode = modeFromOctal(oct, node.type === 'dir');
+            if (!nextMode) return { out: '', err: `chmod: invalid mode: '${oct}' (use octal like 700 or 644)` };
+            node.mode = nextMode;
+            if (p === '/home/student/deploy.sh' && (oct === '700' || oct === '750' || oct === '755')) {
+              markMission('fix_perm');
+            }
+            return { out: `mode of '${args[1]}' changed to ${oct} (${nextMode})`, err: '' };
+          }
+
+          case 'find': {
+            const startPath = normalizePath(args[0] && !args[0].startsWith('-') ? args[0] : state.cwd);
+            const nameIdx = args.indexOf('-name');
+            const filter = nameIdx !== -1 ? args[nameIdx + 1] : null;
+            const results = [];
+            function walk(node, path) {
+              if (!canRead(node, asRoot)) return;
+              const base = path.split('/').pop() || '/';
+              if (!filter || base.includes(filter.replace(/\*/g, ''))) results.push(path);
+              if (node.type === 'dir') {
+                for (const k of Object.keys(node.children).sort()) {
+                  walk(node.children[k], (path === '/' ? '' : path) + '/' + k);
+                }
+              }
+            }
+            const startNode = getNode(startPath);
+            if (!startNode) return { out: '', err: `find: '${startPath}': No such file or directory` };
+            walk(startNode, startPath);
+            return { out: results.join('\n'), err: '' };
+          }
+
+          case 'ps':
+            return {
+              out: [
+                'USER       PID %CPU %MEM COMMAND',
+                'root         1  0.0  0.4 /sbin/init',
+                'root       244  0.0  0.3 /usr/sbin/sshd -D',
+                'root       310  0.1  0.5 /usr/sbin/rsyslogd',
+                'root       412  0.0  0.2 /usr/sbin/dhcpd',
+                'student    518  0.0  0.6 -bash',
+                'student    542  0.0  0.1 ps aux'
+              ].join('\n'),
+              err: ''
+            };
+
+          case 'ip':
+          case 'ifconfig':
+            return {
+              out: [
+                '1: lo: <LOOPBACK,UP> mtu 65536 state UNKNOWN',
+                '    inet 127.0.0.1/8 scope host lo',
+                '2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500 state UP',
+                '    inet 192.168.10.12/24 brd 192.168.10.255 scope global eth0',
+                '    inet6 fe80::21a:2bff:fe3c:4d5e/64 scope link'
+              ].join('\n'),
+              err: ''
+            };
+
+          case 'ss':
+            markMission('net_check');
+            return {
+              out: [
+                'Netid  State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process',
+                'tcp    LISTEN  0       128     0.0.0.0:22           0.0.0.0:*          sshd',
+                'tcp    LISTEN  0       511     0.0.0.0:443          0.0.0.0:*          nginx',
+                'udp    UNCONN  0       0       127.0.0.53:53        0.0.0.0:*          systemd-resolved'
+              ].join('\n'),
+              err: ''
+            };
+
+          case 'su':
+            if (args[0] === 'student' || !args[0]) {
+              state.user = 'student';
+              state.cwd = '/home/student';
+              updatePrompt();
+              return { out: '', err: '' };
+            }
+            return { out: '', err: 'su: استخدم sudo <command> في بيئة التدريب الآمنة بدلاً من الدخول كـ root دائم.' };
+
+          default:
+            return { out: '', err: `${cmd}: command not found (اكتب help لعرض الأوامر المتاحة)` };
+        }
+      }
+
+      function runCommandLine(raw) {
+        const line = raw.trim();
+        appendPromptEcho(raw);
+        if (!line) return;
+
+        state.history.push(line);
+        state.historyIdx = state.history.length;
+
+        // Check redirection (>, >>) at the end
+        let redirFile = null;
+        let appendMode = false;
+        let cmdPart = line;
+        const redirMatch = line.match(/\s*(>>|>)\s*(\S+)\s*$/);
+        if (redirMatch) {
+          appendMode = redirMatch[1] === '>>';
+          redirFile = redirMatch[2];
+          cmdPart = line.slice(0, redirMatch.index);
+        }
+
+        // Handle pipes (|)
+        const stages = cmdPart.split('|').map((s) => s.trim()).filter(Boolean);
+        let pipeData = '';
+        let lastErr = '';
+        for (let i = 0; i < stages.length; i++) {
+          const res = execSingle(stages[i], i === 0 ? '' : pipeData, false);
+          pipeData = res.out;
+          if (res.err) lastErr += (lastErr ? '\n' : '') + res.err;
+        }
+
+        if (redirFile) {
+          const p = normalizePath(redirFile);
+          const info = getParentAndName(p);
+          if (!info.parent || info.parent.type !== 'dir') {
+            appendLine(`bash: ${redirFile}: No such file or directory`, 'c-err');
+          } else if (!canWrite(info.parent, false)) {
+            appendLine(`bash: ${redirFile}: Permission denied`, 'c-err');
+          } else {
+            const prev = appendMode && info.parent.children[info.name] ? info.parent.children[info.name].content : '';
+            info.parent.children[info.name] = {
+              type: 'file', mode: '-rw-r--r--', owner: state.user, group: state.user,
+              content: prev + pipeData + (pipeData ? '\n' : '')
+            };
+          }
+        } else if (pipeData) {
+          appendLine(pipeData, 'c-out');
+        }
+
+        if (lastErr) appendLine(lastErr, 'c-err');
+      }
+
+      function autoComplete(val) {
+        const parts = val.split(/\s+/);
+        if (parts.length === 1) {
+          const cmds = ['help', 'whoami', 'id', 'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'grep', 'find', 'wc', 'chmod', 'mkdir', 'touch', 'rm', 'echo', 'sudo', 'ps', 'ip', 'ss', 'uname', 'hostname', 'date', 'uptime', 'free', 'df', 'history', 'clear'];
+          const matches = cmds.filter((c) => c.startsWith(parts[0]));
+          if (matches.length === 1) promptInput.value = matches[0] + ' ';
+          else if (matches.length > 1) appendLine(matches.join('  '), 'c-dim');
+        } else {
+          const last = parts[parts.length - 1];
+          const dirNode = getNode(state.cwd);
+          if (dirNode && dirNode.type === 'dir') {
+            const matches = Object.keys(dirNode.children).filter((n) => n.startsWith(last));
+            if (matches.length === 1) {
+              parts[parts.length - 1] = matches[0];
+              promptInput.value = parts.join(' ');
+            } else if (matches.length > 1) {
+              appendLine(matches.join('  '), 'c-dim');
+            }
+          }
+        }
+      }
+
+      // ---------- Events ----------
+      termBody.addEventListener('click', () => promptInput.focus());
+
+      promptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const val = promptInput.value;
+          promptInput.value = '';
+          runCommandLine(val);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (state.historyIdx > 0) {
+            state.historyIdx--;
+            promptInput.value = state.history[state.historyIdx];
+          }
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (state.historyIdx < state.history.length - 1) {
+            state.historyIdx++;
+            promptInput.value = state.history[state.historyIdx];
+          } else {
+            state.historyIdx = state.history.length;
+            promptInput.value = '';
+          }
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          autoComplete(promptInput.value);
+        } else if (e.key === 'l' && e.ctrlKey) {
+          e.preventDefault();
+          termOutput.textContent = '';
+        }
+      });
+
+      document.getElementById('quick-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cmd]');
+        if (!btn) return;
+        runCommandLine(btn.getAttribute('data-cmd'));
+        promptInput.focus();
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        termOutput.textContent = '';
+        promptInput.focus();
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        state.fs = createInitialFS();
+        state.user = 'student';
+        state.cwd = '/home/student';
+        state.completed.clear();
+        termOutput.textContent = '';
+        printBanner();
+        updatePrompt();
+        renderMissions();
+        showToast('تمت إعادة ضبط النظام والمهام');
+        promptInput.focus();
+      });
+
+      // Mode switch
+      btnModeLive.addEventListener('click', () => {
+        btnModeLive.classList.add('active');
+        btnModeV86.classList.remove('active');
+        panelLive.classList.remove('hidden');
+        panelV86.classList.add('hidden');
+        modeStatus.className = 'status-pill';
+        modeStatus.textContent = '';
+        const sd = document.createElement('span'); sd.className = 'status-dot';
+        modeStatus.append(sd, document.createTextNode('بيئة معزولة جاهزة'));
+        promptInput.focus();
+      });
+
+      btnModeV86.addEventListener('click', () => {
+        btnModeV86.classList.add('active');
+        btnModeLive.classList.remove('active');
+        panelV86.classList.remove('hidden');
+        panelLive.classList.add('hidden');
+        modeStatus.className = 'status-pill warn';
+        modeStatus.textContent = '';
+        const sd = document.createElement('span'); sd.className = 'status-dot';
+        modeStatus.append(sd, document.createTextNode('بانتظار ملفات نواة v86'));
+      });
+
+      // ---------- Real v86 Boot Integration ----------
+      function setV86Log(msg) {
+        const textBox = document.querySelector('#v86-screen > div');
+        if (textBox) textBox.textContent = msg;
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          if (typeof window.V86 === 'function' || typeof window.V86Starter === 'function') {
+            resolve();
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error('تعذّر تحميل ' + src + ' — تأكد من رفع الملفات داخل مجلد linux-vm/ على GitHub Pages.'));
+          document.head.appendChild(s);
+        });
+      }
+
+      document.getElementById('v86-local-iso').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.v86LocalIsoUrl) URL.revokeObjectURL(state.v86LocalIsoUrl);
+        state.v86LocalIsoUrl = URL.createObjectURL(file);
+        document.getElementById('v86-iso').value = 'local://' + file.name;
+        showToast('تم اختيار الصورة المحلية: ' + file.name);
+      });
+
+      document.getElementById('btn-v86-boot').addEventListener('click', async () => {
+        const scriptUrl = document.getElementById('v86-script').value.trim();
+        const wasmPath = document.getElementById('v86-wasm').value.trim();
+        const biosUrl = document.getElementById('v86-bios').value.trim();
+        const vgaBiosUrl = document.getElementById('v86-vgabios').value.trim();
+        const isoInput = document.getElementById('v86-iso').value.trim();
+        const isoUrl = state.v86LocalIsoUrl && isoInput.startsWith('local://') ? state.v86LocalIsoUrl : isoInput;
+        const ramMB = Math.max(64, Math.min(1024, Number(document.getElementById('v86-ram').value) || 256));
+
+        setV86Log('جاري تحميل محاكي v86 وإعداد الذاكرة...');
+        try {
+          await loadScript(scriptUrl);
+          const V86Ctor = window.V86 || window.V86Starter;
+          if (!V86Ctor) throw new Error('تم تحميل السكربت ولكن لم يتم العثور على مُنشئ V86.');
+
+          if (state.v86Emulator && typeof state.v86Emulator.destroy === 'function') {
+            state.v86Emulator.destroy();
+          }
+
+          state.v86Emulator = new V86Ctor({
+            wasm_path: wasmPath,
+            memory_size: ramMB * 1024 * 1024,
+            vga_memory_size: 8 * 1024 * 1024,
+            screen_container: document.getElementById('v86-screen'),
+            bios: { url: biosUrl },
+            vga_bios: { url: vgaBiosUrl },
+            cdrom: { url: isoUrl, async: true },
+            autostart: true
+          });
+
+          state.v86Paused = false;
+          setV86Log('تم بدء إقلاع نواة لينكس الحقيقية...');
+          showToast('بدأ إقلاع نواة لينكس');
+        } catch (err) {
+          setV86Log('لم يكتمل الإقلاع في هذه المعاينة:\n' + (err && err.message ? err.message : String(err)) + '\n\nللتشغيل الفعلي: ارفع ملفات v86 و alpine-virt.iso في مجلد linux-vm/ على GitHub Pages.');
+        }
+      });
+
+      document.getElementById('btn-v86-pause').addEventListener('click', () => {
+        if (!state.v86Emulator) return showToast('شغّل النواة أولاً');
+        if (state.v86Paused) {
+          state.v86Emulator.run();
+          state.v86Paused = false;
+          showToast('تم استئناف النواة');
+        } else {
+          state.v86Emulator.stop();
+          state.v86Paused = true;
+          showToast('تم إيقاف النواة مؤقتاً');
+        }
+      });
+
+      document.getElementById('btn-v86-restart').addEventListener('click', () => {
+        if (!state.v86Emulator) return showToast('شغّل النواة أولاً');
+        state.v86Emulator.restart();
+        showToast('تمت إعادة تشغيل النواة');
+      });
+
+      // ---------- Init ----------
+      function printBanner() {
+        appendLine("Dir' CyberLab Linux Terminal — v1.0 (Sandboxed Learning Environment)", 'c-info');
+        appendLine('Kernel: Linux 6.6.15-dirlab x86_64 | User: student | Mode: Interactive Preview', 'c-dim');
+        appendLine('Type "help" to list commands, or click any mission hint on the side.\n', 'c-dim');
+      }
+
+      setV86Log('اضغط «إقلاع نواة لينكس الحقيقية» بعد وضع ملفات v86 و alpine-virt.iso في مجلد linux-vm/ على استضافتك (GitHub Pages).');
+      printBanner();
+      updatePrompt();
+      renderMissions();
+      promptInput.focus();
+    })();
+  </script>
+</body>
+</html>

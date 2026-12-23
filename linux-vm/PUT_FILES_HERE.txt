@@ -1,0 +1,4 @@
+ضع هنا الملفات الثلاثة من الإنترنت (مرة واحدة فقط):
+1. libv86.js      (من https://github.com/copy/v86/releases)
+2. v86.wasm       (من https://github.com/copy/v86/releases)
+3. alpine-virt.iso (نسخة VIRTUAL x86 32-bit من https://alpinelinux.org/downloads/)
