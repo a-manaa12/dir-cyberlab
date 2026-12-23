@@ -581,6 +581,61 @@
       opacity: 1;
       transform: translateY(0);
     }
+  
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .back-link:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.28);
+    }
+    .mobile-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      background: rgba(8, 10, 14, 0.85);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      direction: ltr;
+    }
+    .mkey {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mkey:active {
+      background: rgba(16,185,129,0.22);
+      border-color: rgba(16,185,129,0.5);
+    }
+    .v86-clean-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .v86-clean-note {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
   </style>
 </head>
 <body>
@@ -589,19 +644,20 @@
       <div class="brand">
         <div class="brand-badge">&gt;_</div>
         <div>
-          <h1>مختبر لينكس — منصة درع (Dir' CyberLab)</h1>
-          <p>نواة تفاعلية داخل المتصفح للتدريب على أوامر لينكس وتحليل السجلات والأمان</p>
+          <h1>تيرمينال لينكس — منصة درع</h1>
+          <p>بيئة معزولة داخل المتصفح للتدريب على أوامر لينكس وتحليل السجلات والأمان</p>
         </div>
       </div>
 
-      <div class="mode-switch" role="tablist">
-        <button id="btn-mode-live" class="mode-btn active" type="button">المعاينة الفورية (شغّال الآن)</button>
-        <button id="btn-mode-v86" class="mode-btn" type="button">نواة v86 الحقيقية (لـ GitHub Pages)</button>
+      <div class="mode-switch" style="gap:8px;align-items:center;">
+        <a href="./index.html" class="back-link">← العودة للمنصة</a>
+        <button id="btn-mode-live" class="mode-btn active" type="button">الطرفية التدريبية</button>
+        <button id="btn-mode-v86" class="mode-btn hidden" type="button">نواة Linux</button>
       </div>
     </header>
 
     <main class="workspace">
-      <!-- Left / Main Terminal Card -->
+      <!-- Main Terminal Card -->
       <section class="term-card">
         <div class="term-header">
           <div class="term-dots">
@@ -611,13 +667,13 @@
             <span id="term-window-title" class="term-title">student@dir-cyberlab: ~</span>
           </div>
           <div class="term-actions">
-            <span id="mode-status" class="status-pill"><span class="status-dot"></span>بيئة معزولة جاهزة</span>
+            <span id="mode-status" class="status-pill"><span class="status-dot"></span>محاكاة تدريبية داخل المتصفح</span>
             <button id="btn-clear" class="small-btn" type="button">مسح الشاشة</button>
-            <button id="btn-reset" class="small-btn" type="button">إعادة ضبط النظام</button>
+            <button id="btn-reset" class="small-btn" type="button">إعادة ضبط</button>
           </div>
         </div>
 
-        <!-- Mode 1: Instant Live Terminal -->
+        <!-- Training Terminal (Instant Ready) -->
         <div id="panel-live">
           <div class="quick-bar" id="quick-bar">
             <button class="chip" type="button" data-cmd="help">help</button>
@@ -638,65 +694,35 @@
             </div>
           </div>
 
+          <div class="mobile-keys" id="mobile-keys" aria-label="مفاتيح مساعدة للجوال">
+            <button class="mkey" type="button" data-key="TAB">Tab</button>
+            <button class="mkey" type="button" data-key="UP">↑</button>
+            <button class="mkey" type="button" data-key="DOWN">↓</button>
+            <button class="mkey" type="button" data-insert="/">/</button>
+            <button class="mkey" type="button" data-insert="-">-</button>
+            <button class="mkey" type="button" data-insert="|">|</button>
+            <button class="mkey" type="button" data-insert="&gt;">&gt;</button>
+            <button class="mkey" type="button" data-key="CLEAR">Ctrl+L</button>
+          </div>
+
           <div class="term-footer">
             <span>اختصارات: <strong>Tab</strong> إكمال تلقائي · <strong>↑ / ↓</strong> الأوامر السابقة · <strong>Ctrl+L</strong> مسح</span>
-            <span>نظام ملفات محلي معزول بالكامل داخل المتصفح (يدعم Pipes و &gt; و sudo)</span>
+            <span>بيئة تدريبية معزولة داخل المتصفح (تدعم Pipes و &gt; و sudo)</span>
           </div>
         </div>
 
-        <!-- Mode 2: Real v86 Kernel Slot -->
+        <!-- Real v86 Linux Kernel (Auto-boots when files exist in ./linux-vm/) -->
         <div id="panel-v86" class="v86-panel hidden">
-          <div class="v86-notice">
-            هذا الوضع مصمم لتشغيل <strong>نواة لينكس حقيقية 100% (x86 / Alpine Linux)</strong> داخل المتصفح عبر محاكي <strong>v86 + WebAssembly</strong> عند استضافة الموقع على GitHub Pages أو أي استضافة ثابتة.
-          </div>
-
-          <div class="v86-grid">
-            <div class="field">
-              <label for="v86-script">مسار libv86.js</label>
-              <input id="v86-script" type="text" value="./linux-vm/libv86.js">
-            </div>
-            <div class="field">
-              <label for="v86-wasm">مسار v86.wasm</label>
-              <input id="v86-wasm" type="text" value="./linux-vm/v86.wasm">
-            </div>
-            <div class="field">
-              <label for="v86-bios">مسار seabios.bin</label>
-              <input id="v86-bios" type="text" value="./linux-vm/bios/seabios.bin">
-            </div>
-            <div class="field">
-              <label for="v86-vgabios">مسار vgabios.bin</label>
-              <input id="v86-vgabios" type="text" value="./linux-vm/bios/vgabios.bin">
-            </div>
-            <div class="field">
-              <label for="v86-iso">مسار صورة لينكس (ISO / IMG)</label>
-              <input id="v86-iso" type="text" value="./linux-vm/alpine-virt.iso">
-            </div>
-            <div class="field">
-              <label for="v86-ram">الذاكرة (RAM بالميجابايت)</label>
-              <input id="v86-ram" type="number" min="64" max="1024" value="256">
+          <div class="v86-clean-bar">
+            <span class="v86-clean-note">تعمل نواة <strong>Alpine Linux</strong> محلياً داخل متصفحك بدون أي تحميل.</span>
+            <div class="v86-controls" style="margin:0;">
+              <button id="btn-v86-pause" class="small-btn" type="button">إيقاف مؤقت / استئناف</button>
+              <button id="btn-v86-restart" class="small-btn" type="button">إعادة تشغيل</button>
             </div>
           </div>
-
-          <div class="v86-controls">
-            <button id="btn-v86-boot" class="primary-btn" type="button">إقلاع نواة لينكس الحقيقية</button>
-            <button id="btn-v86-pause" class="small-btn" type="button">إيقاف مؤقت / استئناف</button>
-            <button id="btn-v86-restart" class="small-btn" type="button">إعادة تشغيل</button>
-            <label class="small-btn" style="display:inline-flex;align-items:center;gap:6px;">
-              <span>اختر ISO من جهازك</span>
-              <input id="v86-local-iso" type="file" accept=".iso,.img,.bin" style="display:none;">
-            </label>
-          </div>
-
           <div id="v86-screen" class="v86-screen-wrap">
             <div style="white-space:pre-wrap;"></div>
             <canvas></canvas>
-          </div>
-
-          <div class="steps-box">
-            <strong>طريقة التفعيل على GitHub Pages في 3 خطوات:</strong>
-            <div>1. نزّل <code>libv86.js</code> و <code>v86.wasm</code> من <a href="https://github.com/copy/v86/releases" target="_blank" rel="noopener noreferrer">إصدارات copy/v86 الرسمية</a>، وملفي <code>seabios.bin</code> و <code>vgabios.bin</code> من مجلد <code>bios</code> في <a href="https://github.com/copy/v86" target="_blank" rel="noopener noreferrer">مستودع copy/v86</a>.</div>
-            <div>2. نزّل صورة خفيفة مثل <code>alpine-virt.iso</code> (من الموقع الرسمي لـ Alpine Linux، خيار Virtual x86).</div>
-            <div>3. ضع الملفات في مجلد <code>linux-vm/</code> بجانب هذه الصفحة في مستودع GitHub Pages، واضغط «إقلاع نواة لينكس الحقيقية».</div>
           </div>
         </div>
       </section>
@@ -1552,31 +1578,84 @@
         promptInput.focus();
       });
 
-      // Mode switch
-      btnModeLive.addEventListener('click', () => {
+      // Mobile helper keys
+      const mobileKeys = document.getElementById('mobile-keys');
+      if (mobileKeys) {
+        mobileKeys.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          const ins = btn.getAttribute('data-insert');
+          const key = btn.getAttribute('data-key');
+          if (ins !== null) {
+            const start = promptInput.selectionStart ?? promptInput.value.length;
+            const end = promptInput.selectionEnd ?? promptInput.value.length;
+            promptInput.value = promptInput.value.slice(0, start) + ins + promptInput.value.slice(end);
+            promptInput.focus();
+            promptInput.setSelectionRange(start + ins.length, start + ins.length);
+            return;
+          }
+          if (key === 'TAB') {
+            autoComplete(promptInput.value);
+            promptInput.focus();
+          } else if (key === 'UP') {
+            if (state.history.length > 0 && state.historyIdx > 0) {
+              state.historyIdx -= 1;
+              promptInput.value = state.history[state.historyIdx] || '';
+            }
+            promptInput.focus();
+          } else if (key === 'DOWN') {
+            if (state.historyIdx < state.history.length - 1) {
+              state.historyIdx += 1;
+              promptInput.value = state.history[state.historyIdx] || '';
+            } else {
+              state.historyIdx = state.history.length;
+              promptInput.value = '';
+            }
+            promptInput.focus();
+          } else if (key === 'CLEAR') {
+            termOutput.textContent = '';
+            promptInput.focus();
+          }
+        });
+      }
+
+      function setStatusPill(text, clsName) {
+        modeStatus.className = clsName;
+        modeStatus.textContent = '';
+        const sd = document.createElement('span');
+        sd.className = 'status-dot';
+        modeStatus.append(sd, document.createTextNode(text));
+      }
+
+      function showLiveMode() {
         btnModeLive.classList.add('active');
         btnModeV86.classList.remove('active');
         panelLive.classList.remove('hidden');
         panelV86.classList.add('hidden');
-        modeStatus.className = 'status-pill';
-        modeStatus.textContent = '';
-        const sd = document.createElement('span'); sd.className = 'status-dot';
-        modeStatus.append(sd, document.createTextNode('بيئة معزولة جاهزة'));
+        setStatusPill('محاكاة تدريبية داخل المتصفح', 'status-pill');
         promptInput.focus();
-      });
+      }
 
-      btnModeV86.addEventListener('click', () => {
+      function showV86Mode() {
         btnModeV86.classList.add('active');
         btnModeLive.classList.remove('active');
         panelV86.classList.remove('hidden');
         panelLive.classList.add('hidden');
-        modeStatus.className = 'status-pill warn';
-        modeStatus.textContent = '';
-        const sd = document.createElement('span'); sd.className = 'status-dot';
-        modeStatus.append(sd, document.createTextNode('بانتظار ملفات نواة v86'));
-      });
+        setStatusPill('نواة Linux حقيقية (v86)', 'status-pill');
+      }
 
-      // ---------- Real v86 Boot Integration ----------
+      btnModeLive.addEventListener('click', showLiveMode);
+      btnModeV86.addEventListener('click', showV86Mode);
+
+      // ---------- Silent Auto-Detection for Real v86 Kernel ----------
+      const VM_FILES = {
+        script: './linux-vm/libv86.js',
+        wasm: './linux-vm/v86.wasm',
+        bios: './linux-vm/bios/seabios.bin',
+        vgaBios: './linux-vm/bios/vgabios.bin',
+        iso: './linux-vm/alpine-virt.iso'
+      };
+
       function setV86Log(msg) {
         const textBox = document.querySelector('#v86-screen > div');
         if (textBox) textBox.textContent = msg;
@@ -1591,60 +1670,64 @@
           const s = document.createElement('script');
           s.src = src;
           s.onload = () => resolve();
-          s.onerror = () => reject(new Error('تعذّر تحميل ' + src + ' — تأكد من رفع الملفات داخل مجلد linux-vm/ على GitHub Pages.'));
+          s.onerror = () => reject(new Error('تعذّر تحميل محرك v86'));
           document.head.appendChild(s);
         });
       }
 
-      document.getElementById('v86-local-iso').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (state.v86LocalIsoUrl) URL.revokeObjectURL(state.v86LocalIsoUrl);
-        state.v86LocalIsoUrl = URL.createObjectURL(file);
-        document.getElementById('v86-iso').value = 'local://' + file.name;
-        showToast('تم اختيار الصورة المحلية: ' + file.name);
-      });
-
-      document.getElementById('btn-v86-boot').addEventListener('click', async () => {
-        const scriptUrl = document.getElementById('v86-script').value.trim();
-        const wasmPath = document.getElementById('v86-wasm').value.trim();
-        const biosUrl = document.getElementById('v86-bios').value.trim();
-        const vgaBiosUrl = document.getElementById('v86-vgabios').value.trim();
-        const isoInput = document.getElementById('v86-iso').value.trim();
-        const isoUrl = state.v86LocalIsoUrl && isoInput.startsWith('local://') ? state.v86LocalIsoUrl : isoInput;
-        const ramMB = Math.max(64, Math.min(1024, Number(document.getElementById('v86-ram').value) || 256));
-
-        setV86Log('جاري تحميل محاكي v86 وإعداد الذاكرة...');
+      async function fileExists(url) {
         try {
-          await loadScript(scriptUrl);
+          const res = await fetch(url, { method: 'HEAD' });
+          return res.ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function tryAutoBootRealLinux() {
+        const checks = await Promise.all([
+          fileExists(VM_FILES.script),
+          fileExists(VM_FILES.wasm),
+          fileExists(VM_FILES.bios),
+          fileExists(VM_FILES.vgaBios),
+          fileExists(VM_FILES.iso)
+        ]);
+        if (!checks.every(Boolean)) return;
+
+        // All 5 files exist on server -> reveal real kernel tab & boot automatically for students!
+        btnModeV86.classList.remove('hidden');
+        showV86Mode();
+        setV86Log('جاري إقلاع نواة Alpine Linux داخل متصفحك...');
+        try {
+          await loadScript(VM_FILES.script);
           const V86Ctor = window.V86 || window.V86Starter;
-          if (!V86Ctor) throw new Error('تم تحميل السكربت ولكن لم يتم العثور على مُنشئ V86.');
+          if (!V86Ctor) throw new Error('لم يتم العثور على مُنشئ V86');
 
           if (state.v86Emulator && typeof state.v86Emulator.destroy === 'function') {
             state.v86Emulator.destroy();
           }
 
           state.v86Emulator = new V86Ctor({
-            wasm_path: wasmPath,
-            memory_size: ramMB * 1024 * 1024,
+            wasm_path: VM_FILES.wasm,
+            memory_size: 128 * 1024 * 1024,
             vga_memory_size: 8 * 1024 * 1024,
             screen_container: document.getElementById('v86-screen'),
-            bios: { url: biosUrl },
-            vga_bios: { url: vgaBiosUrl },
-            cdrom: { url: isoUrl, async: true },
+            bios: { url: VM_FILES.bios },
+            vga_bios: { url: VM_FILES.vgaBios },
+            cdrom: { url: VM_FILES.iso, async: true },
             autostart: true
           });
 
           state.v86Paused = false;
-          setV86Log('تم بدء إقلاع نواة لينكس الحقيقية...');
-          showToast('بدأ إقلاع نواة لينكس');
-        } catch (err) {
-          setV86Log('لم يكتمل الإقلاع في هذه المعاينة:\n' + (err && err.message ? err.message : String(err)) + '\n\nللتشغيل الفعلي: ارفع ملفات v86 و alpine-virt.iso في مجلد linux-vm/ على GitHub Pages.');
+          setV86Log('');
+        } catch (_) {
+          btnModeV86.classList.add('hidden');
+          showLiveMode();
         }
-      });
+      }
 
       document.getElementById('btn-v86-pause').addEventListener('click', () => {
-        if (!state.v86Emulator) return showToast('شغّل النواة أولاً');
+        if (!state.v86Emulator) return showToast('النواة لم تبدأ بعد');
         if (state.v86Paused) {
           state.v86Emulator.run();
           state.v86Paused = false;
@@ -1657,23 +1740,23 @@
       });
 
       document.getElementById('btn-v86-restart').addEventListener('click', () => {
-        if (!state.v86Emulator) return showToast('شغّل النواة أولاً');
+        if (!state.v86Emulator) return showToast('النواة لم تبدأ بعد');
         state.v86Emulator.restart();
         showToast('تمت إعادة تشغيل النواة');
       });
 
       // ---------- Init ----------
       function printBanner() {
-        appendLine("Dir' CyberLab Linux Terminal — v1.0 (Sandboxed Learning Environment)", 'c-info');
-        appendLine('Kernel: Linux 6.6.15-dirlab x86_64 | User: student | Mode: Interactive Preview', 'c-dim');
+        appendLine("Dir' CyberLab — Linux Terminal (Training Environment)", 'c-info');
+        appendLine('Mode: In-Browser Simulation | User: student | Ready for Linux missions', 'c-dim');
         appendLine('Type "help" to list commands, or click any mission hint on the side.\n', 'c-dim');
       }
 
-      setV86Log('اضغط «إقلاع نواة لينكس الحقيقية» بعد وضع ملفات v86 و alpine-virt.iso في مجلد linux-vm/ على استضافتك (GitHub Pages).');
       printBanner();
       updatePrompt();
       renderMissions();
       promptInput.focus();
+      tryAutoBootRealLinux();
     })();
   </script>
 </body>

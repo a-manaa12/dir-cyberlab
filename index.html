@@ -623,7 +623,7 @@
               درع — طريقك المرتّب لفهم <span class="text-emerald-400">الأمن السيبراني</span> بدون حشو
             </h1>
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-              جميع المسارات والقوائم التشغيلية جاهزة ومرتبة في مكانها: فيديوهات قصيرة ومركّزة + أسئلة مراجعة لتثبيت الفهم بعد كل قسم، وتمت إزالة التطبيق العملي والتيرمنال والأنظمة الوهمية مؤقتاً.
+              جميع المسارات والقوائم التشغيلية جاهزة ومرتبة في مكانها: فيديوهات قصيرة ومركّزة + أسئلة مراجعة لتثبيت الفهم، مع تيرمينال لينكس تفاعلي جاهز للتدريب مباشرة.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-2">
               <button data-goto="ccna" type="button" class="px-5 py-2.5 rounded-xl bg-white text-zinc-950 font-bold text-sm hover:bg-slate-200 transition flex items-center gap-2">
@@ -679,7 +679,7 @@
             </div>
             <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300" id="track-status-os">فيديوهات + أسئلة</span>
           </div>
-          <p class="text-sm text-slate-400 leading-relaxed">قوائم فيديوهات لينكس وويندوز، الصلاحيات، وإدارة النظام + أسئلة المراجعة والمصادر الرسمية (بدون تيرمنال).</p>
+          <p class="text-sm text-slate-400 leading-relaxed">قوائم فيديوهات لينكس وويندوز، الصلاحيات، وإدارة النظام + تيرمينال لينكس تفاعلي ومهام عملية.</p>
           <div class="text-xs text-amber-300 font-semibold">فتح قوائم المسار ←</div>
         </div>
 
@@ -814,12 +814,33 @@
             <i data-lucide="layers" class="w-6 h-6 text-amber-400"></i>
             الأنظمة — <span dir="ltr" class="mono text-lg sm:text-xl">Linux &amp; Windows</span>
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">قوائم التشغيل والمصادر الرسمية وأسئلة المراجعة فقط (تمت إزالة التيرمنال).</p>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">قوائم التشغيل والمصادر الرسمية وأسئلة المراجعة — مع تيرمينال تفاعلي مخصص لمسار Linux.</p>
         </div>
         <div class="segmented-control" role="tablist" aria-label="اختر النظام">
           <button data-os-sub="linux" type="button" class="subtab-btn active px-4 py-1.5 text-xs sm:text-sm"><span dir="ltr" class="mono text-[12px]">Linux</span></button>
           <button data-os-sub="win" type="button" class="subtab-btn px-4 py-1.5 text-xs sm:text-sm"><span dir="ltr" class="mono text-[12px]">Windows</span></button>
         </div>
+      </div>
+
+      <!-- Linux-ONLY Interactive Terminal Card (Hidden on Windows tab) -->
+      <div id="os-linux-terminal-card" class="card p-5 border-emerald-500/30 bg-gradient-to-l from-emerald-500/10 via-zinc-900/60 to-zinc-900/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="h-11 w-11 shrink-0 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="terminal" class="w-5 h-5"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-bold text-white font-heading">تيرمينال لينكس التفاعلي</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Linux فقط</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              تدرّب مباشرة داخل المتصفح على أوامر لينكس، الصلاحيات، وتحليل السجلات مع 6 مهام عملية بتصحيح تلقائي (ويقلع تلقائياً لنواة Alpine Linux الحقيقية عند رفع ملفاتها).
+            </p>
+          </div>
+        </div>
+        <a href="./dir-linux-terminal.html" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition">
+          <i data-lucide="terminal" class="w-4 h-4"></i> فتح تيرمينال لينكس ←
+        </a>
       </div>
 
       <div id="os-playlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -1260,7 +1281,15 @@
 
     // Render OS subtabs
     const osGrid = document.getElementById('os-playlist-grid');
+    const osLinuxTermCard = document.getElementById('os-linux-terminal-card');
     function renderOs(key) {
+      if (osLinuxTermCard) {
+        if (key === 'linux') {
+          osLinuxTermCard.classList.remove('hidden');
+        } else {
+          osLinuxTermCard.classList.add('hidden');
+        }
+      }
       osGrid.replaceChildren();
       (OS_PLAYLISTS[key] || []).forEach(function (item) {
         osGrid.appendChild(createPlaylistCard({
