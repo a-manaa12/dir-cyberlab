@@ -776,7 +776,33 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-base font-bold text-white font-heading">قائمة تشغيل الشبكات (<span dir="ltr" class="mono text-sm">27 Days · 32 Videos</span>)</h3>
-          <div class="segmented-control flex-wrap" id="ccna-week-tabs" role="tablist" aria-label="أسابيع الشبكات">
+                <!-- Stage 1: Real Wireshark (webShark WASM) for CCNA Networks -->
+      <div class="card p-5 border-sky-500/30 bg-gradient-to-l from-sky-500/10 via-zinc-900/60 to-zinc-900/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="h-11 w-11 shrink-0 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-bold text-white font-heading">المرحلة 1 — قراءة الباكتات بـ Wireshark الحقيقي (webShark)</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">الشبكات · بعد IP/MAC/OSI</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              بعد ما تفهم أساسيات الـ <span dir="ltr" class="mono">IP</span> و <span dir="ltr" class="mono">MAC</span> وطبقات <span dir="ltr" class="mono">OSI</span> و <span dir="ltr" class="mono">TCP/UDP/DNS/HTTP</span>، افتح <strong>webShark</strong> (محرّك Wireshark الحقيقي بـ WebAssembly) وشاهد الـ <span dir="ltr" class="mono">Three-Way Handshake</span> وتدفق الباكتات بعينك بدل الحفظ النظري.
+            </p>
+          </div>
+        </div>
+        <div class="shrink-0 flex flex-wrap items-center gap-2">
+          <a href="https://a-manaa12.github.io/webshark/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-sm transition">
+            <i data-lucide="activity" class="w-4 h-4"></i> فتح Wireshark الحقيقي ↗
+          </a>
+          <a href="./labs/dir_lab_traffic.pcap" download="dir_lab_traffic.pcap" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-semibold text-xs sm:text-sm transition">
+            <i data-lucide="download" class="w-4 h-4"></i> تحميل ملف اللاب (.pcap)
+          </a>
+        </div>
+      </div>
+
+      <div class="segmented-control flex-wrap" id="ccna-week-tabs" role="tablist" aria-label="أسابيع الشبكات">
             <button data-week="all" type="button" class="subtab-btn active px-3 py-1.5 text-xs">الكل (32)</button>
             <button data-week="w1" type="button" class="subtab-btn px-3 py-1.5 text-xs">الأسبوع 1: الأيام 1–9 (14)</button>
             <button data-week="w2" type="button" class="subtab-btn px-3 py-1.5 text-xs">الأسبوع 2: الأيام 10–14 (5)</button>
@@ -834,13 +860,21 @@
               <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Linux فقط</span>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              تدرّب مباشرة داخل المتصفح على أوامر لينكس، الصلاحيات، وتحليل السجلات مع 6 مهام عملية بتصحيح تلقائي (ويقلع تلقائياً لنواة Alpine Linux الحقيقية عند رفع ملفاتها).
+              تدرّب مباشرة داخل المتصفح على نواة Alpine Linux الحقيقية (v86) + 6 مهام عملية بتصحيح تلقائي. وللمرحلة 2 (تحليل باكتات الـ SOC والحوادث الأمنية)، حمّل ملف .pcap واسحبه داخل webShark الحقيقي.
             </p>
           </div>
         </div>
-        <a href="./dir-linux-terminal.html" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition">
-          <i data-lucide="terminal" class="w-4 h-4"></i> فتح تيرمينال لينكس ←
-        </a>
+        <div class="shrink-0 flex flex-wrap items-center gap-2">
+          <a href="./dir-linux-terminal.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition">
+            <i data-lucide="terminal" class="w-4 h-4"></i> فتح تيرمينال لينكس ←
+          </a>
+          <a href="https://a-manaa12.github.io/webshark/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold text-sm transition">
+            <i data-lucide="activity" class="w-4 h-4"></i> Wireshark للتحقيق (المرحلة 2 · SOC) ↗
+          </a>
+          <a href="./labs/dir_lab_traffic.pcap" download="dir_lab_traffic.pcap" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-slate-200 font-semibold text-xs transition">
+            <i data-lucide="download" class="w-4 h-4"></i> ملف .pcap
+          </a>
+        </div>
       </div>
 
       <div id="os-playlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
