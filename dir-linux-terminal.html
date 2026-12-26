@@ -652,7 +652,7 @@
       <div class="mode-switch" style="gap:8px;align-items:center;">
         <a href="./index.html" class="back-link">← العودة للمنصة</a>
         <button id="btn-mode-live" class="mode-btn active" type="button">الطرفية التدريبية</button>
-        <button id="btn-mode-v86" class="mode-btn hidden" type="button">نواة Linux</button>
+        <button id="btn-mode-v86" class="mode-btn" type="button">تشغيل نواة Linux</button>
       </div>
     </header>
 
@@ -1756,7 +1756,7 @@
       updatePrompt();
       renderMissions();
       promptInput.focus();
-      tryAutoBootRealLinux();
+      btnModeV86.addEventListener("click", tryAutoBootRealLinux, { once: true });
     })();
   </script>
 </body>
