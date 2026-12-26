@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تجهيز نواة Linux</title></head>
+<body style="font-family:sans-serif;background:#070b14;color:#e2e8f0;padding:20px">
+<h2>تجهيز نواة Linux الجاهزة</h2>
+<p>1. افتح الصفحة من موقع درع المنشور حتى تصل لملفات linux-vm</p>
+<p>2. انتظر حتى يظهر موجه الأوامر وتسجل root</p>
+<p>3. اضغط حفظ الحالة، بينزل ملف state.bin</p>
+<button id="boot">تشغيل النواة</button> <button id="save" disabled>حفظ الحالة</button>
+<div id="screen" style="margin-top:16px;background:#000;min-height:400px"></div>
+<script>
+let emu;
+document.getElementById('boot').onclick=async()=>{
+ const s=document.createElement('script');s.src='https://a-manaa12.github.io/dir-cyberlab/linux-vm/libv86.js';
+ s.onload=()=>{emu=new V86({wasm_path:'https://a-manaa12.github.io/dir-cyberlab/linux-vm/v86.wasm',memory_size:128*1024*1024,vga_memory_size:8*1024*1024,screen_container:document.getElementById('screen'),bios:{url:'https://a-manaa12.github.io/dir-cyberlab/linux-vm/bios/seabios.bin'},vga_bios:{url:'https://a-manaa12.github.io/dir-cyberlab/linux-vm/bios/vgabios.bin'},cdrom:{url:'https://a-manaa12.github.io/dir-cyberlab/linux-vm/alpine-virt.iso',async:true},autostart:true});
+ document.getElementById('save').disabled=false;};
+ document.head.appendChild(s);};
+document.getElementById('save').onclick=async()=>{
+ const state=await emu.save_state();
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([state]));a.download='state.bin';a.click();};
+</script></body></html>
